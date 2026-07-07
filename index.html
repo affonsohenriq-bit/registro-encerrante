@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Registro de Encerrante</title>
+<meta name="theme-color" content="#14181B" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-deep: #14181B;
+    --panel: #1E2427;
+    --panel-raised: #262D31;
+    --panel-border: #343C41;
+    --counter-window: #0A0C0D;
+    --amber: #F2B705;
+    --amber-dim: #C99B04;
+    --text-primary: #EDEAE3;
+    --text-muted: #8B9297;
+    --success: #3FB27F;
+    --danger: #E2574C;
+    --font-display: 'Oswald', sans-serif;
+    --font-body: 'IBM Plex Sans', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg-deep);
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(242,183,5,0.05), transparent 40%),
+      repeating-linear-gradient(135deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 8px);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 20px 14px 60px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 440px;
+  }
+
+  /* Status bar */
+  .statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    margin-bottom: 16px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    letter-spacing: 0.03em;
+  }
+
+  .status-dot-group { display: flex; align-items: center; gap: 8px; }
+
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--danger);
+    box-shadow: 0 0 6px var(--danger);
+    transition: background .3s, box-shadow .3s;
+  }
+  .status-dot.online { background: var(--success); box-shadow: 0 0 6px var(--success); }
+
+  .pending-badge {
+    background: var(--panel-raised);
+    color: var(--amber);
+    padding: 3px 9px;
+    border-radius: 20px;
+    border: 1px solid var(--panel-border);
+    font-weight: 600;
+  }
+
+  /* Header */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--amber-dim);
+    text-transform: uppercase;
+    margin: 0 0 4px 2px;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    margin: 0 0 20px 2px;
+    text-transform: uppercase;
+  }
+
+  /* Card */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 20px 18px 22px;
+    margin-bottom: 18px;
+    position: relative;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 16px; right: 16px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(242,183,5,0.35), transparent);
+  }
+
+  label.field-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .field { margin-bottom: 16px; }
+
+  input.date-input {
+    width: 100%;
+    background: var(--counter-window);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 17px;
+    letter-spacing: 0.05em;
+  }
+  input.date-input:focus, .counter-input:focus {
+    outline: none;
+    border-color: var(--amber-dim);
+    box-shadow: 0 0 0 2px rgba(242,183,5,0.18);
+  }
+
+  .row-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .counter-window {
+    background: var(--counter-window);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 8px 10px 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .counter-window::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 40%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), transparent);
+    pointer-events: none;
+  }
+
+  input.counter-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--amber);
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    padding: 0;
+  }
+  input.counter-input::placeholder { color: var(--amber-dim); opacity: 0.55; }
+
+  .section-gap { margin-top: 18px; }
+
+  button.btn-primary {
+    width: 100%;
+    margin-top: 6px;
+    background: var(--amber);
+    color: #1B1503;
+    border: none;
+    border-radius: 9px;
+    padding: 14px;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: filter .15s, transform .1s;
+  }
+  button.btn-primary:active { transform: scale(0.98); }
+  button.btn-primary:hover { filter: brightness(1.08); }
+
+  button.btn-secondary {
+    width: 100%;
+    background: var(--panel-raised);
+    color: var(--text-primary);
+    border: 1px solid var(--panel-border);
+    border-radius: 9px;
+    padding: 11px;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  button.btn-secondary:hover { border-color: var(--amber-dim); }
+
+  .toast {
+    margin-top: 12px;
+    font-size: 13px;
+    font-family: var(--font-mono);
+    color: var(--success);
+    text-align: center;
+    min-height: 16px;
+  }
+  .toast.error { color: var(--danger); }
+
+  /* Pending list */
+  .list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .list-header h2 {
+    font-family: var(--font-display);
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0;
+    color: var(--text-primary);
+  }
+  .list-count { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+
+  .record {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--panel-raised);
+    border: 1px solid var(--panel-border);
+    border-radius: 9px;
+    padding: 11px 13px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .record-info { display: flex; flex-direction: column; gap: 2px; }
+  .record-date { font-family: var(--font-mono); font-weight: 600; }
+  .record-meta { color: var(--text-muted); font-size: 11.5px; }
+
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    padding: 4px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .badge.pending { background: rgba(242,183,5,0.15); color: var(--amber); border: 1px solid rgba(242,183,5,0.35); }
+  .badge.synced { background: rgba(63,178,127,0.14); color: var(--success); border: 1px solid rgba(63,178,127,0.35); }
+
+  .empty-state {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    padding: 18px 10px;
+    border: 1px dashed var(--panel-border);
+    border-radius: 10px;
+  }
+
+  /* Settings */
+  details.settings {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 4px 16px 4px;
+    margin-top: 4px;
+  }
+  details.settings summary {
+    cursor: pointer;
+    padding: 12px 0;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    list-style: none;
+  }
+  details.settings summary::-webkit-details-marker { display: none; }
+  details.settings summary::before { content: "⚙  "; }
+  .settings-body { padding-bottom: 16px; }
+  .settings-body input[type="text"] {
+    width: 100%;
+    background: var(--counter-window);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+  .settings-note {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin: 4px 0 12px;
+  }
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    margin-top: 22px;
+    letter-spacing: 0.03em;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="statusbar">
+    <div class="status-dot-group">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">VERIFICANDO...</span>
+    </div>
+    <span class="pending-badge" id="pendingBadge">0 pendentes</span>
+  </div>
+
+  <p class="eyebrow">Controle diário de tanque</p>
+  <h1>Registro de Encerrante</h1>
+
+  <form class="card" id="form">
+    <div class="field">
+      <label class="field-label" for="data">Data</label>
+      <input class="date-input" type="text" id="data" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" required />
+    </div>
+
+    <div class="field row-pair">
+      <div>
+        <label class="field-label" for="encInicial">Encerrante inicial do dia</label>
+        <div class="counter-window">
+          <input class="counter-input" type="text" inputmode="decimal" id="encInicial" placeholder="0000000" required />
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="encFinal">Encerrante final do dia</label>
+        <div class="counter-window">
+          <input class="counter-input" type="text" inputmode="decimal" id="encFinal" placeholder="0000000" required />
+        </div>
+      </div>
+    </div>
+
+    <div class="field row-pair section-gap">
+      <div>
+        <label class="field-label" for="encCtaInicial">Encerrante CTA inicial</label>
+        <div class="counter-window">
+          <input class="counter-input" type="text" inputmode="decimal" id="encCtaInicial" placeholder="0000000" required />
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="encCtaFinal">Encerrante CTA final</label>
+        <div class="counter-window">
+          <input class="counter-input" type="text" inputmode="decimal" id="encCtaFinal" placeholder="0000000" required />
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-primary">Salvar registro</button>
+    <div class="toast" id="saveToast"></div>
+  </form>
+
+  <div class="list-header">
+    <h2>Registros neste aparelho</h2>
+    <span class="list-count" id="listCount">0</span>
+  </div>
+  <div id="recordList"></div>
+  <button class="btn-secondary" id="syncBtn">Sincronizar agora</button>
+  <div class="toast" id="syncToast"></div>
+
+  <details class="settings">
+    <summary>Configurar envio</summary>
+    <div class="settings-body">
+      <p class="settings-note">
+        Cole aqui o endereço da sua API. Sempre que o aparelho estiver online, o app tenta enviar os registros pendentes sozinho.
+      </p>
+      <input type="text" id="endpointInput" placeholder="https://sua-api.com/encerrante" />
+      <div class="checkbox-row">
+        <input type="checkbox" id="simulateMode" />
+        <label for="simulateMode">Modo teste: simular envio sem API (só pra testar o fluxo)</label>
+      </div>
+      <button type="button" class="btn-secondary" id="saveSettingsBtn">Salvar configuração</button>
+    </div>
+  </details>
+
+  <footer>REGISTRO DE ENCERRANTE · FUNCIONA OFFLINE</footer>
+</div>
+
+<script>
+// ---------- IndexedDB ----------
+const DB_NAME = "encerranteDB";
+const STORE = "registros";
+let db;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const database = e.target.result;
+      if (!database.objectStoreNames.contains(STORE)) {
+        const store = database.createObjectStore(STORE, { keyPath: "id", autoIncrement: true });
+        store.createIndex("synced", "synced", { unique: false });
+      }
+    };
+    req.onsuccess = (e) => resolve(e.target.result);
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function addRecord(record) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, "readwrite");
+    const store = tx.objectStore(STORE);
+    const req = store.add(record);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function getAllRecords() {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, "readonly");
+    const store = tx.objectStore(STORE);
+    const req = store.getAll();
+    req.onsuccess = () => resolve(req.result.sort((a, b) => b.createdAt - a.createdAt));
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function updateRecord(record) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, "readwrite");
+    const store = tx.objectStore(STORE);
+    const req = store.put(record);
+    req.onsuccess = () => resolve();
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+// ---------- Date mask dd/mm/aaaa ----------
+const dataInput = document.getElementById("data");
+dataInput.addEventListener("input", () => {
+  let v = dataInput.value.replace(/\D/g, "").slice(0, 8);
+  let out = v;
+  if (v.length > 4) out = v.slice(0, 2) + "/" + v.slice(2, 4) + "/" + v.slice(4);
+  else if (v.length > 2) out = v.slice(0, 2) + "/" + v.slice(2);
+  dataInput.value = out;
+});
+
+function todayPtBr() {
+  const d = new Date();
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  return `${dd}/${mm}/${d.getFullYear()}`;
+}
+dataInput.value = todayPtBr();
+
+// ---------- Status bar ----------
+const statusDot = document.getElementById("statusDot");
+const statusText = document.getElementById("statusText");
+const pendingBadge = document.getElementById("pendingBadge");
+
+function updateStatusBar() {
+  const online = navigator.onLine;
+  statusDot.classList.toggle("online", online);
+  statusText.textContent = online ? "ONLINE" : "OFFLINE — SALVANDO NO APARELHO";
+}
+
+// ---------- Render pending list ----------
+async function renderList() {
+  const records = await getAllRecords();
+  const listEl = document.getElementById("recordList");
+  const countEl = document.getElementById("listCount");
+  const pendingCount = records.filter(r => !r.synced).length;
+
+  countEl.textContent = records.length;
+  pendingBadge.textContent = `${pendingCount} pendente${pendingCount === 1 ? "" : "s"}`;
+
+  if (records.length === 0) {
+    listEl.innerHTML = `<div class="empty-state">Nenhum registro salvo ainda neste aparelho.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = records.map(r => {
+    const savedAt = new Date(r.createdAt);
+    const hh = String(savedAt.getHours()).padStart(2, "0");
+    const mi = String(savedAt.getMinutes()).padStart(2, "0");
+    return `
+      <div class="record">
+        <div class="record-info">
+          <span class="record-date">${r.data}</span>
+          <span class="record-meta">salvo às ${hh}:${mi} · inicial ${r.encInicial} → final ${r.encFinal}</span>
+        </div>
+        <span class="badge ${r.synced ? "synced" : "pending"}">${r.synced ? "ENVIADO" : "PENDENTE"}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+// ---------- Save form ----------
+const form = document.getElementById("form");
+const saveToast = document.getElementById("saveToast");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const record = {
+    data: dataInput.value,
+    encInicial: document.getElementById("encInicial").value.trim(),
+    encFinal: document.getElementById("encFinal").value.trim(),
+    encCtaInicial: document.getElementById("encCtaInicial").value.trim(),
+    encCtaFinal: document.getElementById("encCtaFinal").value.trim(),
+    createdAt: Date.now(),
+    synced: false,
+    syncedAt: null
+  };
+
+  await addRecord(record);
+  form.reset();
+  dataInput.value = todayPtBr();
+  await renderList();
+
+  saveToast.textContent = "Registro salvo neste aparelho.";
+  saveToast.classList.remove("error");
+  setTimeout(() => (saveToast.textContent = ""), 2500);
+
+  trySync();
+});
+
+// ---------- Settings ----------
+const endpointInput = document.getElementById("endpointInput");
+const simulateMode = document.getElementById("simulateMode");
+
+endpointInput.value = localStorage.getItem("syncEndpoint") || "";
+simulateMode.checked = localStorage.getItem("simulateMode") === "true";
+
+document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+  localStorage.setItem("syncEndpoint", endpointInput.value.trim());
+  localStorage.setItem("simulateMode", simulateMode.checked);
+  const syncToast = document.getElementById("syncToast");
+  syncToast.textContent = "Configuração salva.";
+  syncToast.classList.remove("error");
+  setTimeout(() => (syncToast.textContent = ""), 2000);
+});
+
+// ---------- Sync ----------
+async function trySync() {
+  if (!navigator.onLine) return;
+
+  const endpoint = localStorage.getItem("syncEndpoint") || "";
+  const simulate = localStorage.getItem("simulateMode") === "true";
+  const syncToast = document.getElementById("syncToast");
+
+  if (!endpoint && !simulate) {
+    return; // nada configurado ainda, não tenta
+  }
+
+  const records = await getAllRecords();
+  const pending = records.filter(r => !r.synced);
+  if (pending.length === 0) return;
+
+  let sentCount = 0;
+  for (const record of pending) {
+    try {
+      if (simulate) {
+        await new Promise(res => setTimeout(res, 400));
+      } else {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(record)
+        });
+        if (!res.ok) throw new Error("Falha no envio");
+      }
+      record.synced = true;
+      record.syncedAt = Date.now();
+      await updateRecord(record);
+      sentCount++;
+    } catch (err) {
+      // mantém pendente, tenta de novo na próxima
+      break;
+    }
+  }
+
+  await renderList();
+
+  if (sentCount > 0) {
+    syncToast.textContent = `${sentCount} registro${sentCount === 1 ? "" : "s"} sincronizado${sentCount === 1 ? "" : "s"}.`;
+    syncToast.classList.remove("error");
+  } else {
+    syncToast.textContent = "Não foi possível sincronizar agora. Vai continuar tentando.";
+    syncToast.classList.add("error");
+  }
+  setTimeout(() => (syncToast.textContent = ""), 3500);
+}
+
+document.getElementById("syncBtn").addEventListener("click", () => {
+  const endpoint = localStorage.getItem("syncEndpoint") || "";
+  const simulate = localStorage.getItem("simulateMode") === "true";
+  if (!endpoint && !simulate) {
+    const syncToast = document.getElementById("syncToast");
+    syncToast.textContent = "Configure o endereço da API ou ligue o modo teste nas configurações.";
+    syncToast.classList.add("error");
+    setTimeout(() => (syncToast.textContent = ""), 3500);
+    return;
+  }
+  trySync();
+});
+
+window.addEventListener("online", () => { updateStatusBar(); trySync(); });
+window.addEventListener("offline", updateStatusBar);
+
+// ---------- Init ----------
+(async function init() {
+  db = await openDB();
+  updateStatusBar();
+  await renderList();
+  trySync();
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
